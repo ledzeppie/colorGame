@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>油画调色游戏 - 基础油画颜料调色</title>
+<script src="https://cdn.tailwindcss.com"></script>    
+<style>
+  #targetImage {
+    cursor: crosshair;
+  }
+  .scrollable {
+    max-height: 150px;
+    overflow-y: auto;
+  }
+</style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans text-neutral-900">
+<div class="max-w-4xl mx-auto p-6">
+  <h1 class="text-3xl font-bold mb-6 text-center text-gradient bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">油画调色游戏 - 基础油画颜料调色</h1>
+  <!-- 固定位置：右上角显示匹配度与计时 -->
+  <div class="fixed top-6 right-6 w-72 space-y-4 bg-white rounded-xl shadow-lg p-4 border border-gray-300 z-50">
+    <div>
+      <h2 class="text-lg font-semibold text-center">🎯 匹配度</h2>
+      <p id="matchPercentage" class="text-center text-2xl font-bold text-blue-600 mt-1">0%</p>
+      <div class="w-full bg-gray-300 rounded-full h-4 mt-2">
+        <div id="matchBar" class="bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 h-4 rounded-full transition-all duration-500" style="width:0%;"></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="text-lg font-semibold text-center">⏱️ 耗时</h2>
+      <p id="timerDisplay" class="text-center text-2xl font-bold text-green-600 mt-1">0.00s</p>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- 图片和目标颜色显示 -->
+    <div>
+      <!-- 图片选择器 -->
+      <label for="imageSelector" class="block font-medium mb-1">选择图片:</label>
+      <select id="imageSelector" class="w-full border border-gray-300 rounded p-2">
+        <option value="红衣男孩.jpg">红衣男孩</option>
+        <option value="吻.jpg">吻</option>
+        <option value="鸢尾花.jpg">鸢尾花</option>
+        <option value="绽放的睡莲.jpg">绽放的睡莲</option>
+      </select>
+      <!-- 目标图片显示 -->
+      <img id="targetImage" src="红衣男孩.jpg" alt="目标图片" class="rounded-xl shadow-lg w-full" />
+      <p class="mt-2 text-center text-sm text-gray-600">点击图片选取目标颜色</p>
+      <div class="mt-4">
+        <h2 class="text-xl font-semibold mb-2">🎯 目标颜色</h2>
+        <div id="targetColor" class="w-full h-40 rounded-xl shadow-inner bg-gray-200"></div>
+        <p id="targetRgbText" class="mt-2 text-center font-mono text-gray-700"></p>
+      </div>
+    </div>
+    <!-- 用户颜色控制区域 -->
+    <div class="bg-white p-6 rounded-xl shadow-lg flex flex-col">
+      <h2 class="text-xl font-semibold mb-4">🎨 调整你的颜色（油画基础色颜料）</h2>
+      <div class="space-y-4 flex-grow">
+        <!-- 新增三个滑块 -->
+        <div>
+          <label for="greenSlider" class="block font-medium mb-1">翠绿 (Emerald Green): <span id="greenValue">0</span></label>
+          <input id="greenSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+        <div>
+          <label for="orangeSlider" class="block font-medium mb-1">橙色 (Burnt Orange): <span id="orangeValue">0</span></label>
+          <input id="orangeSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+        <div>
+          <label for="purpleSlider" class="block font-medium mb-1">紫罗兰 (Dioxazine Purple): <span id="purpleValue">0</span></label>
+          <input id="purpleSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+
+        <!-- 已有滑块 -->
+        <div>
+          <label for="whiteSlider" class="block font-medium mb-1">钛白 (Titanium White): <span id="whiteValue">0</span></label>
+          <input id="whiteSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+        <div>
+          <label for="redSlider" class="block font-medium mb-1">镉红 (Cadmium Red): <span id="redValue">0</span></label>
+          <input id="redSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+        <div>
+          <label for="yellowSlider" class="block font-medium mb-1">镉黄 (Cadmium Yellow): <span id="yellowValue">0</span></label>
+          <input id="yellowSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+        <div>
+          <label for="blueSlider" class="block font-medium mb-1">群青蓝 (Ultramarine Blue): <span id="blueValue">0</span></label>
+          <input id="blueSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+        <div>
+          <label for="blackSlider" class="block font-medium mb-1">象牙黑 (Ivory Black): <span id="blackValue">0</span></label>
+          <input id="blackSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+        <div>
+          <label for="ochreSlider" class="block font-medium mb-1">黄土色 (Yellow Ochre): <span id="ochreValue">0</span></label>
+          <input id="ochreSlider" type="range" min="0" max="255" value="0" class="w-full" />
+        </div>
+      </div>
+      <div class="mt-6">
+        <h2 class="text-xl font-semibold mb-2">你的颜色</h2>
+        <div id="userColor" class="w-full h-40 rounded-xl shadow-inner bg-gray-200"></div>
+        <p id="userRgbText" class="mt-2 text-center font-mono text-gray-700"></p>
+      </div>
+      <div class="mt-6">
+        <h2 class="text-xl font-semibold mb-2">调色记录（匹配度≥95%）</h2>
+        <div id="recordList" class="bg-gray-50 border border-gray-300 rounded p-2 scrollable text-sm font-mono"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 获取元素
+  const targetImage = document.getElementById('targetImage');
+  const targetColorDiv = document.getElementById('targetColor');
+  const targetRgbText = document.getElementById('targetRgbText');
+  const greenSlider = document.getElementById('greenSlider');
+  const orangeSlider = document.getElementById('orangeSlider');
+  const purpleSlider = document.getElementById('purpleSlider');
+  const whiteSlider = document.getElementById('whiteSlider');
+  const redSlider = document.getElementById('redSlider');
+  const yellowSlider = document.getElementById('yellowSlider');
+  const blueSlider = document.getElementById('blueSlider');
+  const blackSlider = document.getElementById('blackSlider');
+  const ochreSlider = document.getElementById('ochreSlider');
+  const greenValue = document.getElementById('greenValue');
+  const orangeValue = document.getElementById('orangeValue');
+  const purpleValue = document.getElementById('purpleValue');
+  const whiteValue = document.getElementById('whiteValue');
+  const redValue = document.getElementById('redValue');
+  const yellowValue = document.getElementById('yellowValue');
+  const blueValue = document.getElementById('blueValue');
+  const blackValue = document.getElementById('blackValue');
+  const ochreValue = document.getElementById('ochreValue');
+  const userColorDiv = document.getElementById('userColor');
+  const userRgbText = document.getElementById('userRgbText');
+  const matchPercentage = document.getElementById('matchPercentage');
+  const matchBar = document.getElementById('matchBar');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const recordList = document.getElementById('recordList');
+  const imageSelector = document.getElementById('imageSelector');
+
+  // 创建离屏canvas用于取色
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  let targetColor = { r: 0, g: 0, b: 0 };
+
+  // 计时器相关
+  let startTime = null;
+  let timerRunning = false;
+  let currentTimer = null;
+  let recorded = false;
+
+  // 加载图片到canvas
+  function loadTargetImage() {
+    canvas.width = targetImage.naturalWidth;
+    canvas.height = targetImage.naturalHeight;
+    ctx.drawImage(targetImage, 0, 0);
+  }
+
+  // 点击图片选择目标颜色
+  targetImage.addEventListener('click', (e) => {
+    const rect = targetImage.getBoundingClientRect();
+    const x = Math.floor((e.clientX - rect.left) * (targetImage.naturalWidth / rect.width));
+    const y = Math.floor((e.clientY - rect.top) * (targetImage.naturalHeight / rect.height));
+    const pixel = ctx.getImageData(x, y, 1, 1).data;
+    targetColor = { r: pixel[0], g: pixel[1], b: pixel[2] };
+    targetColorDiv.style.backgroundColor = `rgb(${targetColor.r}, ${targetColor.g}, ${targetColor.b})`;
+    targetRgbText.textContent = `rgb(${targetColor.r}, ${targetColor.g}, ${targetColor.b})`;
+    resetSliders();
+    updateUserColor();
+    stopTimer(); // 停止旧计时
+    startTime = null; // 重置时间
+    recorded = false; // 重置记录状态
+  });
+
+  // 重置滑块
+  function resetSliders() {
+    whiteSlider.value = 0;
+    redSlider.value = 0;
+    yellowSlider.value = 0;
+    blueSlider.value = 0;
+    blackSlider.value = 0;
+    ochreSlider.value = 0;
+    greenSlider.value = 0;
+    orangeSlider.value = 0;
+    purpleSlider.value = 0;
+
+    whiteValue.textContent = 0;
+    redValue.textContent = 0;
+    yellowValue.textContent = 0;
+    blueValue.textContent = 0;
+    blackValue.textContent = 0;
+    ochreValue.textContent = 0;
+    greenValue.textContent = 0;
+    orangeValue.textContent = 0;
+    purpleValue.textContent = 0;
+  }
+
+  // 颜料颜色定义
+  const paintColors = {
+    white: { r: 242, g: 242, b: 242 },
+    red: { r: 210, g: 30, b: 45 },
+    yellow: { r: 240, g: 200, b: 40 },
+    blue: { r: 40, g: 50, b: 200 },
+    black: { r: 30, g: 30, b: 30 },
+    ochre: { r: 190, g: 150, b: 90 },
+    green: { r: 80, g: 200, b: 120 },     // 新增：翠绿
+    orange: { r: 230, g: 90, b: 40 },     // 新增：橙色
+    purple: { r: 140, g: 40, b: 180 }     // 新增：紫罗兰
+  };
+
+  // 混合颜色
+  function mixColors() {
+    const w = whiteSlider.value / 255;
+    const r = redSlider.value / 255;
+    const y = yellowSlider.value / 255;
+    const b = blueSlider.value / 255;
+    const bl = blackSlider.value / 255;
+    const o = ochreSlider.value / 255;
+    const g = greenSlider.value / 255;
+    const or = orangeSlider.value / 255;
+    const p = purpleSlider.value / 255;
+
+    const total = w + r + y + b + bl + o + g + or + p;
+    if (total === 0) return { r: 0, g: 0, b: 0 };
+
+    const mixedR = Math.round(
+      (paintColors.white.r * w +
+       paintColors.red.r * r +
+       paintColors.yellow.r * y +
+       paintColors.blue.r * b +
+       paintColors.black.r * bl +
+       paintColors.ochre.r * o +
+       paintColors.green.r * g +
+       paintColors.orange.r * or +
+       paintColors.purple.r * p) / total
+    );
+    const mixedG = Math.round(
+      (paintColors.white.g * w +
+       paintColors.red.g * r +
+       paintColors.yellow.g * y +
+       paintColors.blue.g * b +
+       paintColors.black.g * bl +
+       paintColors.ochre.g * o +
+       paintColors.green.g * g +
+       paintColors.orange.g * or +
+       paintColors.purple.g * p) / total
+    );
+    const mixedB = Math.round(
+      (paintColors.white.b * w +
+       paintColors.red.b * r +
+       paintColors.yellow.b * y +
+       paintColors.blue.b * b +
+       paintColors.black.b * bl +
+       paintColors.ochre.b * o +
+       paintColors.green.b * g +
+       paintColors.orange.b * or +
+       paintColors.purple.b * p) / total
+    );
+    return { r: mixedR, g: mixedG, b: mixedB };
+  }
+
+  // 计算匹配度
+  function calcMatch(mixed, target) {
+    const dist = Math.sqrt(
+      Math.pow(mixed.r - target.r, 2) +
+      Math.pow(mixed.g - target.g, 2) +
+      Math.pow(mixed.b - target.b, 2)
+    );
+    const maxDist = Math.sqrt(3 * Math.pow(255, 2));
+    return Math.max(0, 100 - (dist / maxDist) * 100).toFixed(1);
+  }
+
+  // 更新用户颜色显示
+  function updateUserColor() {
+    whiteValue.textContent = whiteSlider.value;
+    redValue.textContent = redSlider.value;
+    yellowValue.textContent = yellowSlider.value;
+    blueValue.textContent = blueSlider.value;
+    blackValue.textContent = blackSlider.value;
+    ochreValue.textContent = ochreSlider.value;
+    greenValue.textContent = greenSlider.value;
+    orangeValue.textContent = orangeSlider.value;
+    purpleValue.textContent = purpleSlider.value;
+
+    const mixed = mixColors();
+    userColorDiv.style.backgroundColor = `rgb(${mixed.r}, ${mixed.g}, ${mixed.b})`;
+    userRgbText.textContent = `rgb(${mixed.r}, ${mixed.g}, ${mixed.b})`;
+
+    const match = calcMatch(mixed, targetColor);
+    matchPercentage.textContent = `${match}%`;
+    matchBar.style.width = `${match}%`;
+
+    // 如果是第一次调整且计时器未运行
+    if (!timerRunning && (targetColor.r !== 0 || targetColor.g !== 0 || targetColor.b !== 0)) {
+      startTimer();
+    }
+
+    // 达到95%，停止计时并记录一次
+    if (match >= 95 && timerRunning && !recorded) {
+      stopTimer();
+      const endTime = Date.now();
+      const elapsed = ((endTime - startTime) / 1000).toFixed(2);
+      addRecord(match, elapsed);
+      recorded = true; // 标记为已记录
+    }
+    return match;
+  }
+
+  // 添加记录
+  function addRecord(match, time) {
+    const record = document.createElement('div');
+    record.textContent = `匹配度: ${match}%，耗时: ${time}秒，时间: ${new Date().toLocaleTimeString()}`;
+    recordList.prepend(record);
+  }
+
+  // 启动计时器
+  function startTimer() {
+    if (timerRunning) return;
+    startTime = Date.now();
+    timerRunning = true;
+    timerDisplay.textContent = "0.00s";
+    currentTimer = setInterval(() => {
+      if (timerRunning) {
+        const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+        timerDisplay.textContent = `${elapsed}s`;
+      }
+    }, 100);
+  }
+
+  // 停止计时器
+  function stopTimer() {
+    if (currentTimer) clearInterval(currentTimer);
+    timerRunning = false;
+  }
+
+  // 绑定所有滑块事件
+  function setupSliderListener(slider) {
+    slider.addEventListener('input', updateUserColor);
+  }
+
+  setupSliderListener(whiteSlider);
+  setupSliderListener(redSlider);
+  setupSliderListener(yellowSlider);
+  setupSliderListener(blueSlider);
+  setupSliderListener(blackSlider);
+  setupSliderListener(ochreSlider);
+  setupSliderListener(greenSlider);   // 新增
+  setupSliderListener(orangeSlider);  // 新增
+  setupSliderListener(purpleSlider);  // 新增
+
+  // 监听图片选择器的变化
+  imageSelector.addEventListener('change', () => {
+    const selectedImage = imageSelector.value;
+    targetImage.src = selectedImage;
+    resetSliders();
+    updateUserColor();
+    stopTimer();
+    startTime = null;
+    recorded = false;
+    targetImage.onload = () => {
+      loadTargetImage();
+    };
+  });
+
+  // 初始化
+  updateUserColor();
+</script>
+</body>
+</html>
